@@ -1,0 +1,45 @@
+# Production-style stack: the app (CPU) + Cohere Transcribe 2.0 on vLLM (GPU).
+#   cp .env.example .env   # set HF_TOKEN
+#   docker compose -f deploy/docker-compose.yml --env-file .env up -d
+services:
+  stt:
+    # vLLM build with Cohere Transcribe support, per the model card
+    # (https://huggingface.co/CohereLabs/cohere-transcribe-2.0-vllm).
+    image: vllm/vllm-openai:cohere-asr-v2
+    command: >
+      --model CohereLabs/cohere-transcribe-2.0-vllm
+      --served-model-name CohereLabs/cohere-transcribe-2.0
+      --trust-remote-code
+      --port 8001
+    environment:
+      HF_TOKEN: ${HF_TOKEN:-}
+      VLLM_MAX_AUDIO_CLIP_FILESIZE_MB: "100"
+    volumes:
+      - hf-cache:/root/.cache/huggingface
+    ipc: host
+    deploy:
+      resources:
+        reservations:
+          devices: [{ driver: nvidia, count: 1, capabilities: [gpu] }]
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://localhost:8001/health"]
+      interval: 15s
+      start_period: 300s
+    restart: unless-stopped
+
+  app:
+    build: { context: .., dockerfile: Dockerfile }
+    environment:
+      STT_ENGINE: openai_compatible
+      STT_REMOTE_URL: http://stt:8001
+      STT_REMOTE_MODEL: CohereLabs/cohere-transcribe-2.0
+    env_file: ../.env
+    volumes:
+      - app-data:/app/backend/data
+    ports: ["8000:8000"]
+    depends_on: [stt]
+    restart: unless-stopped
+
+volumes:
+  hf-cache:
+  app-data:

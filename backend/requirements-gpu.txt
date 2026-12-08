@@ -1,0 +1,7 @@
+# In-process inference with STT_ENGINE=transformers (needs a CUDA GPU).
+# Cohere Transcribe 2.0 support is on the transformers main branch at the time of writing;
+# pin to a released version that includes it once one is available.
+-r requirements.txt
+torch>=2.6
+accelerate>=1.4
+git+https://github.com/huggingface/transformers.git

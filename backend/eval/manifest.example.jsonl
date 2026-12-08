@@ -1,0 +1,14 @@
+{"audio": "clips/en_short_us.wav", "reference": "Please schedule a follow-up call with the client next Tuesday.", "language": "en", "mode": "clean", "category": "short"}
+{"audio": "clips/en_long_meeting.webm", "reference": "<verified verbatim transcript of a 5-10 minute recording>", "language": "en", "mode": "verbatim", "category": "long"}
+{"audio": "clips/en_indian_accent.wav", "reference": "<verified transcript>", "language": "en", "mode": "clean", "category": "accent_indian"}
+{"audio": "clips/en_british_accent.wav", "reference": "<verified transcript>", "language": "en", "mode": "clean", "category": "accent_british"}
+{"audio": "clips/en_gulf_accent.wav", "reference": "<verified transcript>", "language": "en", "mode": "clean", "category": "accent_gulf_arabic_l1"}
+{"audio": "clips/en_fast.wav", "reference": "<verified transcript>", "language": "en", "mode": "verbatim", "category": "fast_speech"}
+{"audio": "clips/en_slow_pauses.wav", "reference": "<verified transcript>", "language": "en", "mode": "verbatim", "category": "pauses_interruptions"}
+{"audio": "clips/en_cafe_noise.wav", "reference": "<verified transcript>", "language": "en", "mode": "clean", "category": "background_noise"}
+{"audio": "clips/en_two_speakers.wav", "reference": "<verified transcript>", "language": "en", "mode": "verbatim", "category": "multiple_speakers"}
+{"audio": "clips/en_business_terms.wav", "reference": "Our CRM pipeline shows EBITDA up 12% quarter-on-quarter and the SaaS ARR at 3.4 million dirhams.", "language": "en", "mode": "clean", "category": "business_terminology"}
+{"audio": "clips/en_numbers.wav", "reference": "The invoice for $4,250.75 is due on March 3rd, 2027; email it to accounts@example.com.", "language": "en", "mode": "clean", "category": "numbers_dates_currency"}
+{"audio": "clips/ar_msa.wav", "reference": "<نص مرجعي تم التحقق منه>", "language": "ar", "mode": "clean", "category": "arabic"}
+{"audio": "clips/ar_auto.wav", "reference": "<نص مرجعي تم التحقق منه>", "language": "auto", "mode": "clean", "category": "arabic_autodetect"}
+{"audio": "clips/ar_en_mixed.wav", "reference": "<verified mixed Arabic/English transcript>", "language": "auto", "mode": "verbatim", "category": "mixed_language"}

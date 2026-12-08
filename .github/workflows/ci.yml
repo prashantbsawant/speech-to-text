@@ -1,0 +1,26 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Backend tests
+        working-directory: backend
+        run: pip install -r requirements-dev.txt && pytest -q
+      - name: Frontend tests and build
+        working-directory: frontend
+        run: npm ci && npm test && npm run build
+      - name: End-to-end (browser, fake microphone, test engine)
+        run: |
+          cd frontend && npm i --no-save playwright && npx playwright install --with-deps chromium
+          cd ../backend
+          python -c "from tests.conftest import utterance, wav_bytes; open('/tmp/speech.wav','wb').write(wav_bytes(utterance([('n',0.3)]+[('s',1.5),('n',0.4)]*20)))"
+          APP_ENV=test STT_ENGINE=fake DATABASE_PATH=/tmp/e2e.db STT_RATE_LIMIT_PER_MINUTE=1000 uvicorn app.main:app --port 8765 &
+          sleep 3
+          cd ../frontend && E2E_AUDIO=/tmp/speech.wav node e2e/dictation.e2e.mjs
