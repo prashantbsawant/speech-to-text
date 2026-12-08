@@ -1,0 +1,23 @@
+# Single-container option: the model runs inside the API process with Transformers
+# (STT_ENGINE=transformers). Needs an NVIDIA GPU and the NVIDIA container toolkit.
+FROM node:22-alpine AS web
+WORKDIR /web
+COPY frontend/package.json frontend/package-lock.json ./
+RUN npm ci
+COPY frontend/ ./
+RUN npm run build
+
+FROM pytorch/pytorch:2.7.0-cuda12.6-cudnn9-runtime
+RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg git && rm -rf /var/lib/apt/lists/* \
+ && useradd --create-home --uid 10001 app
+WORKDIR /app/backend
+COPY backend/requirements*.txt ./
+RUN pip install --no-cache-dir -r requirements-gpu.txt
+COPY backend/ ./
+COPY --from=web /web/dist /app/frontend/dist
+RUN mkdir -p /app/backend/data /home/app/.cache && chown -R app /app/backend/data /home/app/.cache
+USER app
+ENV STT_ENGINE=transformers FRONTEND_DIST=/app/frontend/dist DATABASE_PATH=/app/backend/data/app.db \
+    HF_HOME=/home/app/.cache/huggingface PYTHONUNBUFFERED=1
+EXPOSE 8000
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers", "--forwarded-allow-ips", "*"]
