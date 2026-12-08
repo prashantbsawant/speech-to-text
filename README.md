@@ -59,6 +59,23 @@ This starts the app on port 8000 and Cohere Transcribe on vLLM (1 NVIDIA GPU). P
 
 ---
 
+### Frontend on Vercel
+
+Vercel hosts the web UI and forwards `/api/*` to the backend, which runs elsewhere as a Docker container (Render, Fly.io, Railway or a VM; see `Dockerfile`). The model runs on its own GPU server (see [Deploying the model](#deploying-the-model)). Vercel can host neither the GPU model nor this backend: the backend keeps jobs in memory, runs background workers and uses ffmpeg and temporary files.
+
+1. Deploy the backend and note its HTTPS URL, for example `https://api.example.com`. Leave `CORS_ORIGINS` empty: the browser only talks to the Vercel domain, so cookies stay first-party.
+2. Write the Vercel config with that URL, then commit it:
+   ```bash
+   cd frontend && BACKEND_URL=https://api.example.com node scripts/vercel-config.mjs
+   ```
+   This creates `frontend/vercel.json` with the Vite build settings, the `/api/*` proxy, an SPA fallback, and security headers (including `Permissions-Policy: microphone=(self)`).
+3. In Vercel, choose **Add New → Project**, import this repository, and set **Root Directory** to `frontend`. No environment variables are needed: all secrets stay on the backend. Or, from your own machine: `cd frontend && npx vercel --prod`.
+4. Open the Vercel URL. `/api/health` should return the backend's health JSON.
+
+Vercel serves the site over HTTPS, which the microphone requires. Uploads go through Vercel's proxy to the backend, so keep `STT_MAX_UPLOAD_MB` within what your Vercel plan's proxy accepts.
+
+---
+
 ## Deploying the model
 
 The backend talks to the model through an engine interface (`engines/base.py`). Pick one engine with `STT_ENGINE`.
